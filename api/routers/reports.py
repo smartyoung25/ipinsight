@@ -287,15 +287,6 @@ def check_report_availability(req: AvailabilityRequest, _: dict = Depends(requir
     ]
 
 
-@router.get("/{report_id}")
-def get_report(report_id: str, tech_id: str, _: dict = Depends(require_auth)):
-    """저장된 보고서를 조회한다."""
-    key = f"{tech_id}:{report_id}"
-    if key not in _report_store:
-        raise HTTPException(status_code=404, detail="보고서를 찾을 수 없음")
-    return _report_store[key]
-
-
 @router.post("/cascade-stale")
 def cascade_stale(req: CascadeStaleRequest, _: dict = Depends(require_auth)):
     """보고서 갱신 시 의존 보고서를 stale 처리하고 목록을 반환한다."""
@@ -510,3 +501,14 @@ def recommend(
     store_a = {"pcml_score": pcml_score}
     store_b = {"scr_score": scr_score, "gate": gate}
     return recommend_reports(store_a, store_b, trl)
+
+
+# ─── 경로 파라미터 라우트는 반드시 마지막에 (line-order shadowing 방지) ───
+
+@router.get("/{report_id}")
+def get_report(report_id: str, tech_id: str, _: dict = Depends(require_auth)):
+    """저장된 보고서를 조회한다. 다른 고정 경로(/history, /recommend 등)보다 뒤에 등록."""
+    key = f"{tech_id}:{report_id}"
+    if key not in _report_store:
+        raise HTTPException(status_code=404, detail="보고서를 찾을 수 없음")
+    return _report_store[key]

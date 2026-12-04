@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import Annotated
 
 import httpx
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel
 
 router = APIRouter(prefix="/payments", tags=["결제"])
@@ -74,7 +74,7 @@ def _get_db() -> sqlite3.Connection:
 
 # ── 의존성: 인증 ──────────────────────────────────────────────────────
 
-def _require_auth(request: "Request") -> dict:  # noqa: F821
+def _require_auth(request: Request) -> dict:
     from api.main import require_auth
     return require_auth(request)
 

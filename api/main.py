@@ -1495,7 +1495,7 @@ def analyze_chain_extended(req: _ChainExtRequest, _: dict = Depends(require_auth
     gate_routing = scr_out.get("scrReport", {}).get("gateRouting", {})
     overall_gate = gate_routing.get("gate", scr_sr.gate)
 
-    return {
+    _resp = {
         "tech_id": tech_id,
         "patent_id": req.patent_id,
         "chain": {
@@ -1566,6 +1566,8 @@ def analyze_chain_extended(req: _ChainExtRequest, _: dict = Depends(require_auth
         )
     except Exception:
         pass  # DB 저장 실패는 응답 실패로 이어지지 않음
+
+    return _resp
 
 
 @app.post(
