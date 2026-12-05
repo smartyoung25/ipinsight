@@ -44,7 +44,9 @@ _PARTNER_CATEGORIES = {
     },
 }
 
-# 도메인별 주요 파트너 풀 (예시 DB)
+# 도메인별 주요 파트너 풀 — partner_network.json에 없는 업종의 **폴백**.
+# 2026-12-05 결정: 스마트팜·농식품 등 실제 발주처·협력처는 knowledge/partner_network.json에서
+# 우선 읽고(_sector_pool), 이 사전은 미등록 업종의 예시 DB로만 남긴다.
 _DOMAIN_PARTNERS = {
     "AgriTech":       ["LG CNS","KT","농진청","농업기술실용화재단","카길·Bayer Crop","BASF Venture"],
     "HealthTech":     ["삼성메디슨","GC녹십자","한국보건산업진흥원","식약처 규제샌드박스","Philips","Siemens Healthineers"],
@@ -89,7 +91,7 @@ class EcosystemMatcher(BaseAgent):
         ctype  = d.get("commercialization_type", "startup")
         goals  = set(d.get("partnership_goals", []))
         sector = d.get("industry_sector", "")
-        domain_pool = _DOMAIN_PARTNERS.get(sector, [])
+        domain_pool = self._sector_pool(sector)
         existing = set(d.get("existing_partners", []))
         exclude  = set(d.get("exclude_competitors", []))
 
@@ -131,7 +133,7 @@ class EcosystemMatcher(BaseAgent):
         # 파트너십 목표 명확성 (25점)
         score += min(25, len(goals) * 8)
         # 산업 섹터 매핑 가능 여부 (25점)
-        score += 25 if d.get("industry_sector") in _DOMAIN_PARTNERS else 10
+        score += 25 if self._sector_pool(d.get("industry_sector", "")) else 10
         # 기존 파트너 보유 (20점)
         score += min(20, len(d.get("existing_partners", [])) * 7)
         return round(min(score, 100), 1)
@@ -166,9 +168,31 @@ class EcosystemMatcher(BaseAgent):
                 "approach_tips":        llm_out.get("approach_strategy", []),
                 "first_contact_draft":  llm_out.get("first_contact_template", ""),
             },
-            "domain_partner_pool":   _DOMAIN_PARTNERS.get(d.get("industry_sector",""), []),
+            "domain_partner_pool":   self._sector_pool(d.get("industry_sector", "")),
+            "partner_pool_source":   self._pool_source(d.get("industry_sector", "")),
             "ecosystem_score":       score,
         }
+
+    # ── 데이터 기반 파트너 풀 ─────────────────────────────────
+    def _sector_pool(self, sector: str) -> list:
+        """knowledge/partner_network.json(실제 네트워크) 우선 → 하드코딩 예시 폴백."""
+        try:
+            from pipeline.partner_network import sector_pool
+            pool = sector_pool(sector)
+            if pool:
+                return pool
+        except Exception:
+            pass
+        return list(_DOMAIN_PARTNERS.get(sector, []))
+
+    def _pool_source(self, sector: str) -> str:
+        try:
+            from pipeline.partner_network import sector_pool
+            if sector_pool(sector):
+                return "knowledge/partner_network.json (실제 발주처·협력처)"
+        except Exception:
+            pass
+        return "내장 예시 DB (미등록 업종)"
 
     def _next_actions(self, gate: str, matches: list) -> list[str]:
         actions = []

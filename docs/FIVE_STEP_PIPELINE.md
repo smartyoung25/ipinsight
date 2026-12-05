@@ -1,6 +1,6 @@
-# 5단계 기술사업화 파이프라인 설계안 (v0.1)
+# 5단계 기술사업화 파이프라인 설계안 (v0.2)
 
-> 작성 2026-12-05 · 대상 코드: `smartyoung25/ipinsight` (G0~G10 엔진, 2026-06-21 기준)
+> v0.1 2026-12-05 작성 / v0.2 2026-12-05 대표 확정 4건·구현 상태 반영(§10) · 대상 코드: `smartyoung25/ipinsight` (G0~G10 엔진, 2026-06-21 기준)
 > 목적: 대표(구교영)가 정의한 **① 특허 해부 → ② 성능·신뢰성 검증 → ③ 타깃 시장 선택 → ④ 밸류체인·협력사 설계 → ⑤ 핵심역량 기반 포지셔닝·라이선싱**을 사용자가 한 화면에서 따라가며 결정할 수 있는 제품 흐름으로 만든다.
 > 원칙: **엔진을 새로 만들지 않는다.** 이미 있는 G0~G10 에이전트·R1~R9 보고서를 5단계 사용자 여정으로 재배열하고, 비어 있는 입력(시험성적·핵심역량)과 출력(선택 근거표)만 새로 만든다.
 
@@ -214,3 +214,35 @@ class PerformanceDossier(BaseAgent):
 - **LLM 의존**: 증빙 대장·시장 비교표는 LLM 없이 규칙만으로는 빈약합니다. 현재 폴백(Groq→Anthropic→규칙)이 파일마다 달라, P0에서 `pipeline/llm.py` 단일화가 선행돼야 합니다(D8).
 - **데이터 부재**: ③ 시장 수치는 유료 DB(PitchBook·IBISWorld) 금지 제약 때문에 공개 소스(WorldBank·OpenAlex·NTIS·EPO) 한계가 있습니다. 추정치는 `conf` 표기로 정직하게 노출.
 - **배포본과 엔진 분리**: 5단계 화면을 배포본(Next.js/Firebase)에 만들려면 **그 저장소가 먼저 연결**돼야 하고, Firebase Firestore와 FastAPI 사이의 인증·데이터 동기화 방식을 정해야 합니다(권고: Firebase ID 토큰을 FastAPI가 검증, 결과는 FastAPI SQLite가 정본, Firestore는 화면 캐시).
+
+---
+
+## 10. 2026-12-05 대표 확정 사항 및 구현 상태 (v0.2)
+
+| # | 결정 | 코드 반영 |
+|---|---|---|
+| 1 | **가격 정본 = 월 300,000원 구독** (건당·배포본 3단안은 legacy/deprecated) | `knowledge/report_sources.json` `pricing.monthly_krw: 300000`, `api/services/report_sources.py` `subscription_price()`. 기존 `TIER_PRICES`는 결제 테스트 호환용 legacy로 유지 |
+| 2 | **시장 데이터**: PitchBook·IBISWorld 금지 유지 + 공개 출처(WorldBank·OpenAlex·NTIS·EPO·KIPRIS·공공데이터포털·KOSIS 등) 적극 활용, 추정치 출처·conf 표기 | `knowledge/market_sources.json`, `pipeline/market_sources.py`, ③ 표의 `출처`·`추정 conf.` 열, 금지 DB 입력 시 경고·제외 |
+| 3 | **④ 파트너**: 하드코딩 예시 대신 실제 발주처·협력처 네트워크 시드 | `knowledge/partner_network.json`(농식품부·농진원·aT·국토진흥원·복지부·중진공·창업진흥원·KOTRA·KAASA 등), `pipeline/partner_network.py`, `EcosystemMatcher`·`ValueChainDesigner`가 JSON 우선 사용(`_DOMAIN_PARTNERS`는 미등록 업종 폴백) |
+| 4 | **Firebase ↔ FastAPI**: Firebase ID 토큰 검증 + SQLite 정본 + Firestore 캐시 | `api/firebase_auth.py`, `api/services/firestore_cache.py`, `api/routers/pipeline_v1.py`. D12 보강 — `AUTH_DEV_MODE=1`/`AUTH_DISABLED=1` 명시 없이는 무조건 admin 통과하지 않음(미설정 시 503) |
+
+### 10-1. 구현 완료 범위 (v0.2, 로컬 브랜치 `feat/five-step-pipeline`)
+
+- 데이터 모델·저장: `pipeline/tech_record.py` — `TechRecord`, `StepResult`, `TechRecordStore`(SQLite 3테이블: techs·step_results·decisions, 별도 `data/pipeline.db`)
+- 오케스트레이터: `pipeline/commercialization_pipeline.py` — `run_step(1~5)`, `run_all`, `gate`, `decide` (Go/Hold/Revise 3종)
+- 신규 에이전트: `agents/p2_performance_dossier.py`, `agents/p4_value_chain_designer.py`, `agents/p5_positioning_scorer.py`
+- 지식 데이터: `knowledge/value_chain_templates.json`(5개 산업 + generic 6단), `knowledge/partner_network.json`, `knowledge/market_sources.json`, `knowledge/report_sources.json`
+- 리포트: `pipeline/five_step_report.py` — Markdown + 한글 PDF(reportlab CID 폰트)
+- API 6종: `api/routers/pipeline_v1.py`
+  `POST /v1/pipeline/techs`, `POST /v1/pipeline/{tech_id}/step/{1..5}`, `GET /v1/pipeline/{tech_id}`,
+  `POST /v1/pipeline/{tech_id}/step/{n}/decision`, `GET /v1/pipeline/{tech_id}/report?format=md|pdf|json`,
+  `POST /v1/pipeline/{tech_id}/evidence` (+ `GET /v1/pipeline/techs` 목록)
+- 오프라인 모드: LLM 키 없이 PCML 규칙 파싱·증빙 대장·시장 비교·밸류체인·포지셔닝 전 단계 동작. SCR 신규성은 규칙 참고값으로 표시(경고).
+- ③ 공개 출처 보강(선택): `use_public_sources=true` + `target_countries`면 `MarketConnector`(WorldBank GDP×섹터지출×침투계수)로 TAM 미기재 후보를 **상한 추정**으로 보강하고 출처·conf를 표에 남긴다. 네트워크 불가 시 입력값을 그대로 쓴다.
+
+### 10-2. 남은 과제 (다음 라운드)
+
+1. 배포본(Next.js/Firebase) `/pipeline` 5단계 스테퍼 연결 — Firebase ID 토큰을 FastAPI에 전달하는 클라이언트 코드.
+2. ③ 시장 수치의 자동 수집(WorldBank·KOSIS API 커넥터) — 현재는 입력값+출처 태깅 단계.
+3. D5 완전 통합: `REPORT_DEFS`/`REPORT_META`/`_REPORT_ROLES`를 `report_sources.json`에서 생성하도록 전환(현재는 정합성 테스트로 드리프트 방지).
+4. PDF 표 렌더링 고도화(현재 텍스트·표 혼합 1~2p), HWPX 양식 출력.

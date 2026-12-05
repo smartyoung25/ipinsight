@@ -36,6 +36,8 @@ TOSS_CONFIRM_URL = "https://api.tosspayments.com/v1/payments/confirm"
 TOSS_CANCEL_URL  = "https://api.tosspayments.com/v1/payments/{paymentKey}/cancel"
 
 TIER_PRICES: dict[str, int] = {
+    # legacy(건당) — 2026-12-05 가격 정본은 월 30만 원 구독(knowledge/report_sources.json).
+    # 기존 결제 흐름·테스트 호환을 위해서만 유지하고, 신규 계약은 구독 가격을 쓴다(D5).
     "FREE": 0,
     "LITE": 100_000,
     "FULL": 300_000,

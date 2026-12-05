@@ -68,22 +68,28 @@ _PUBLIC_PATHS = frozenset([
 
 async def post_auth_gate(request: Request, call_next):
     """모든 POST 요청에 Bearer 인증 강제.
-    JWT_SECRET_KEY 또는 ADMIN_API_KEY 미설정 시 개발 모드(자동 통과).
+
+    D12 보강(2026-12-05): 키 미설정만으로 통과하지 않는다.
+      AUTH_DISABLED=1 | AUTH_DEV_MODE=1 → 통과(명시적),
+      인증 설정 없음 → 503, 설정 있음 → Bearer/API Key/Firebase ID 토큰 검증.
     """
     if request.method != "POST" or request.url.path in _PUBLIC_PATHS:
         return await call_next(request)
 
-    # 개발 모드: 인증 환경변수 모두 미설정 → 자동 통과
-    if (
-        not os.environ.get("JWT_SECRET_KEY")
-        and not os.environ.get("ADMIN_API_KEY")
-        and os.environ.get("AUTH_DISABLED", "").lower() not in ("1", "true")
-    ):
+    from api.auth import auth_mode, _validate_bearer
+    mode = auth_mode()
+    if mode in ("disabled", "dev"):
         return await call_next(request)
-
-    # AUTH_DISABLED=1 → 무조건 통과
-    if os.environ.get("AUTH_DISABLED", "").lower() in ("1", "true"):
-        return await call_next(request)
+    if mode == "unconfigured":
+        return JSONResponse(
+            status_code=503,
+            content={
+                "code": 503,
+                "message": "인증 구성 없음",
+                "detail": "AUTH_DEV_MODE=1(로컬) 또는 JWT_SECRET_KEY / ADMIN_API_KEY / "
+                          "FIREBASE_PROJECT_ID 중 하나를 설정하세요.",
+            },
+        )
 
     auth_header = request.headers.get("Authorization", "")
     if not auth_header.startswith("Bearer "):
@@ -98,7 +104,6 @@ async def post_auth_gate(request: Request, call_next):
 
     token = auth_header[7:]
     try:
-        from api.auth import _validate_bearer
         _validate_bearer(token)
     except Exception as e:
         return JSONResponse(

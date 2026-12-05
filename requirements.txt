@@ -23,3 +23,8 @@ plotly>=5.22.0
 openai>=1.40.0
 # RAG 의미검색 (설치 시 TF-IDF에서 자동 전환)
 sentence-transformers>=3.0.0
+
+# 5단계 파이프라인 — 종합 리포트 PDF (한글 CID 폰트)
+reportlab>=4.0
+# Firebase ID 토큰 검증 / Firestore 캐시 (선택 — 미설치 시 로컬 JWT·오프라인 모드)
+# firebase-admin>=6.5.0

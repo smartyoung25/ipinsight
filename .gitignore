@@ -16,3 +16,6 @@ st_out.txt
 data/kpi_store.db
 data/payments.db
 data/credits.db
+
+data/pipeline.db
+data/pipeline_test*.db

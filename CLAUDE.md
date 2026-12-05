@@ -26,12 +26,12 @@
 | 언어 | Python 3.11~3.12 (개발 당시 3.11 Windows, 2026-12-05 검증은 3.12 Linux) |
 | API | FastAPI 0.115.0 + uvicorn 0.30.0, Pydantic 2.8.0 (엔드포인트 **65개** in `api/main.py` + 라우터 15개) |
 | UI | Streamlit ≥1.35 + Plotly ≥5.22 (`frontend/app.py` 단일 파일 4,718줄, 다크 테마) |
-| 인증 | JWT(python-jose) + API Key, passlib 1.7.4 + **bcrypt==4.0.1 핀**, SHA-256 폴백 |
+| 인증 | JWT(python-jose) + API Key + **Firebase ID 토큰**(firebase-admin, 선택), passlib 1.7.4 + **bcrypt==4.0.1 핀**, SHA-256 폴백. 키 미설정 시 자동 admin 통과 없음 — `AUTH_DEV_MODE=1`/`AUTH_DISABLED=1` 명시 필요 (D12 보강) |
 | DB | SQLite — `api/data/reports.db`(보고서·파이프라인 이력, **추적됨**), `data/kpi_store.db`·`data/payments.db`(gitignore) |
 | 지식 | `knowledge/*.json` 정적 9종 (벡터DB 미사용 — `DECISIONS.md` D-2026-06-05) |
 | LLM | Groq(`GROQ_API_KEY`) 우선 → Anthropic(`ANTHROPIC_API_KEY`) → 규칙 폴백. 모델명 하드코딩 위치 4곳(`agents/base_agent.py`, `api/main.py`, `api/routers/reports.py`, `api/services/report_pipeline.py`) |
 | 외부 데이터 | EPO OPS, KIPRIS, Google Patents, openFDA, NTIS, WorldBank, OpenAlex, ClinicalTrials, ClimateTRACE (`pipeline/connectors/`) |
-| 테스트 | pytest 17파일 / **239개 통과** (2026-12-05, Linux, LLM 키 없음, 65초) |
+| 테스트 | pytest 19파일 / **309개 통과** (2026-12-05, Linux, LLM 키 없음, 27초) — 기존 239 + 5단계 파이프라인 70 |
 | CI | **없음** |
 
 ## 3. 디렉토리
@@ -57,8 +57,12 @@ api/
   data/                users.json, reports.db  ← PUBLIC 저장소에 커밋된 부채(§7)
 pipeline/            phase_gate_pipeline.py(Stage Gate 오케스트레이터), code_linker.py, rag_retriever.py,
                      query_router.py(TTL 캐시), funding_matcher.py, roadmap_builder.py, connectors/ 8종
+                     tech_record.py(TechRecord+SQLite), commercialization_pipeline.py(5단계 오케스트레이터),
+                     five_step_report.py(MD/PDF), partner_network.py, market_sources.py(공개 출처)
 frontend/app.py      Streamlit 단일 파일. 페이지 분기: home → g0~g10 → reports → admin
 knowledge/           trl/mrl/arl framework, royalty_benchmarks, regulatory_paths, country_programs, global_markets …
+                     value_chain_templates.json(6단 템플릿), partner_network.json(실제 발주처·협력처),
+                     market_sources.json(공개 출처), report_sources.json(R1~R9·가격 정본)
 tests/               conftest(TestClient·토큰), api/auth/report/agents/connectors/e2e/live …
 docs/                ARCHITECTURE, LAYER_ARCHITECTURE, PROCESS_BENCHMARK, TRANSITION_PACKAGE, **FIVE_STEP_PIPELINE(신규 설계안)**
 deploy/, scripts/    poc_checklist.py, scheduled_refresh.py, daily_check.ps1
@@ -84,7 +88,9 @@ python -m pytest tests/ -q
 ```
 - `python run.py`도 동일(포트 8100). `smart_farm` 경로 충돌 제거 로직이 `run.py`에 있으니 Windows에서는 `run.py` 권장.
 - `.env`는 `.env.example`을 복사해 채웁니다. **`.env.example`에 빠진 키가 있습니다**: `GROQ_API_KEY`, `JWT_SECRET_KEY`, `ADMIN_API_KEY`, `TOSS_SECRET_KEY`, `ALLOWED_ORIGINS`, `SLACK_WEBHOOK_URL` — 필요 시 추가.
-- 키가 하나도 없으면: LLM은 규칙 폴백, **인증은 dev 모드로 전면 통과**, 결제는 503. 로컬 실험에는 편하지만 배포에선 두 키를 반드시 설정.
+- 키가 하나도 없으면: LLM은 규칙 폴백, 결제는 503. **인증은 2026-12-05부터 자동 통과하지 않습니다** — 로컬은 `AUTH_DEV_MODE=1`을 `.env`에 넣으세요(운영 금지). 그 외에는 `JWT_SECRET_KEY`·`ADMIN_API_KEY`·`FIREBASE_PROJECT_ID` 중 하나를 설정.
+- 5단계 파이프라인 저장소: `data/pipeline.db`(gitignore). `PIPELINE_DB_PATH`로 경로 변경. API는 `/v1/pipeline/*` 6종.
+- Firebase 연동: `FIREBASE_PROJECT_ID` + `GOOGLE_APPLICATION_CREDENTIALS`(서비스 계정) 또는 `FIREBASE_CREDENTIALS_JSON`. Firestore 캐시는 `FIRESTORE_CACHE_ENABLED=1`일 때만 동작(SQLite가 정본).
 
 ## 5. 핵심 프로세스 (G0~G10) · 보고서(R1~R9)
 
@@ -105,6 +111,7 @@ python -m pytest tests/ -q
 - 게이트: `base_agent._gate_from_score` → ≥65 Go / ≥40 Hold / <40 Kill.
 - ⚠ **SCR 게이트는 다른 의미**입니다: `screening_agent.py:169`는 `G1~G4`(다음 단계 라우팅)를 `gate` 필드에 넣습니다. 화면·집계에서 혼동 주의(개선 과제 D4).
 - 5단계 사용자 여정(해부→검증→시장→밸류체인→포지셔닝)으로의 재배열 설계는 `docs/FIVE_STEP_PIPELINE.md`.
+- 구현(v0.2, 로컬 브랜치 `feat/five-step-pipeline`): `pipeline/tech_record.py`(누적 레코드+SQLite) · `pipeline/commercialization_pipeline.py`(①~⑤·Go/Hold/Revise) · `agents/p2_performance_dossier.py` · `agents/p4_value_chain_designer.py` · `agents/p5_positioning_scorer.py` · `pipeline/five_step_report.py`(MD/PDF) · `api/routers/pipeline_v1.py`. 사용법은 설계안 §10.
 
 ## 6. 보고서 정의가 3곳에 있습니다 (단일화 전까지 주의)
 
@@ -123,13 +130,13 @@ python -m pytest tests/ -q
 | D1 | **패치됨(로컬)** | `api/routers/payments.py`가 `Request`를 import하지 않아 `import api.main` 자체가 실패(PydanticUndefinedAnnotation). HEAD 그대로면 서버가 뜨지 않음 |
 | D2 | **패치됨(로컬)** | `api/main.py` `/ip/analyze-chain-extended`의 `save_pipeline_run` 블록이 `return` 뒤에 있어 도달 불가(분석 이력 미저장) |
 | D3 | **패치됨(로컬)** | `/reports/{report_id}`가 `/reports/history`·`/reports/recommend`보다 먼저 등록돼 두 경로가 422. 경로 파라미터 라우트는 **항상 파일 끝**에 |
-| D5 | 미해결 | 보고서 정의 3중, 가격 3중(엔진 FREE/LITE/FULL ↔ 배포본 월구독 ↔ `/api-request`) |
-| D6 | 미해결 | `api/data/users.json`(admin 기본 해시)·`api/data/reports.db` 커밋. 테스트 실행 시 추적 DB가 더러워짐 → 테스트는 임시 DB 경로를 쓰도록 개선 필요 |
+| D5 | 부분 해결 | 보고서 정의 3중, 가격 3중 → 가격 정본 **월 30만 원 구독** 확정(`knowledge/report_sources.json`), 정합성 테스트 추가. `REPORT_DEFS`/`REPORT_META`/`_REPORT_ROLES`는 아직 3곳(다음 라운드 통합) |
+| D6 | 미해결 | `api/data/users.json`(admin 기본 해시)·`api/data/reports.db` 커밋. 테스트 실행 시 추적 DB가 더러워짐 → 5단계 파이프라인은 `data/pipeline.db`(gitignore)로 분리 |
 | D8 | 미해결 | LLM 모델명·폴백이 4곳에 분산 → `pipeline/llm.py` 단일화 권장 |
-| D9 | 미해결 | `g3_ecosystem_matcher._DOMAIN_PARTNERS` 하드코딩 예시 DB |
-| D12 | 미해결 | `auth.py`: `JWT_SECRET_KEY`·`ADMIN_API_KEY` 둘 다 없으면 모든 요청 admin 통과 |
+| D9 | 부분 해결 | `_DOMAIN_PARTNERS`는 미등록 업종 폴백으로 축소, 실제 네트워크는 `knowledge/partner_network.json` 우선 |
+| D12 | **패치됨(로컬)** | 키 미설정 시 무조건 admin 통과 제거. `AUTH_DISABLED=1`/`AUTH_DEV_MODE=1` 명시 시에만 통과, 미설정 시 POST 503. Firebase ID 토큰 검증 추가(`api/firebase_auth.py`) |
 
-> 로컬 패치(D1~D3)는 커밋·push하지 않았습니다. `git diff`로 확인 후 사용자 승인 하에 커밋하세요. 패치 상태에서 `pytest tests -q` → **239 passed**.
+> 로컬 패치(D1~D3·D12)는 커밋·push하지 않았습니다. `git diff`로 확인 후 사용자 승인 하에 커밋하세요. 5단계 파이프라인 브랜치(`feat/five-step-pipeline`)에서 `pytest tests -q` → **309 passed**.
 
 ## 8. 코딩 규칙
 

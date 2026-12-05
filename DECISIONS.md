@@ -76,3 +76,39 @@
 **이유**: CLAUDE.md가 800줄 이상이 되면 그 자체가 컨텍스트를 소비. 다음 세션에서 "행동으로 연결"이 안 됨.
 **원칙**: NEXT.md = 다음 세션의 첫 번째 명령 단 1개
 **영향 파일**: 이 파일 포함 SPRINT.md, NEXT.md
+
+---
+
+### [D-2026-12-05-01] 가격 정본 — 월 30만 원 구독
+**결정**: 가격 정본은 **월 300,000원 구독**(`knowledge/report_sources.json` → `pricing.monthly_krw`). R1~R9 전체·5단계 파이프라인·종합 리포트 포함.
+**대안**: 건당 과금(엔진 TIER_PRICES 10만/30만), 배포본 월 9.9/29.9/79만 3단안
+**이유**: 보고서 정의가 3곳, 가격이 3곳에 흩어져(D5) 영업·화면·결제가 서로 다른 숫자를 보여줬다. 대표 확정으로 구독 1안으로 수렴.
+**호환**: `api/routers/payments.py` `TIER_PRICES`(FREE 0/LITE 10만/FULL 30만)는 기존 결제 테스트·라우터 호환을 위해 legacy로 유지. 신규 코드는 `api/services/report_sources.py`의 `subscription_price()`를 읽는다. `validate()`가 두 정의의 불일치를 검사한다.
+**영향 파일**: `knowledge/report_sources.json`, `api/services/report_sources.py`, `docs/FIVE_STEP_PIPELINE.md`
+
+---
+
+### [D-2026-12-05-02] 시장 데이터 범위 — 공개 출처 적극 활용
+**결정**: PitchBook·IBISWorld 금지(영구)는 유지하되, WorldBank·OpenAlex·NTIS·EPO OPS·KIPRIS·공공데이터포털·KOSIS·openFDA·ClinicalTrials 등 공개 출처를 적극 사용한다. 추정치는 `(추정, conf.0.XX)`와 출처 열을 반드시 표기한다.
+**대안**: 유료 DB 예외 허용, 또는 시장 수치 미제공
+**이유**: 유료 DB 없이도 공공 통계·특허·연구 데이터로 시장 규모·성장 신호를 낼 수 있다. 다만 근거 없는 숫자를 만들지 않기 위해 출처·신뢰도를 데이터 계약으로 강제한다.
+**구현**: `knowledge/market_sources.json`(허용 출처 10종), `pipeline/market_sources.py`(금지어 차단·정규화·conf 계산), ③ 단계 표의 `출처`·`추정 conf.` 열, `gaps`에 출처 미기재 경고.
+**영향 파일**: `knowledge/market_sources.json`, `pipeline/market_sources.py`, `pipeline/commercialization_pipeline.py` `_step3_market_select`
+
+---
+
+### [D-2026-12-05-03] ④ 파트너 데이터 — 실제 발주처·협력처 네트워크 시드
+**결정**: 하드코딩 예시(`g3_ecosystem_matcher._DOMAIN_PARTNERS`) 대신 `knowledge/partner_network.json`을 1차 소스로 쓴다. 초기 시드는 실제 발주처·협력처(농림축산식품부·농진원·aT·국토교통과학기술진흥원·보건복지부·중진공·창업진흥원·KOTRA)와 운영 네트워크(KAASA), 확인된 협력 후보(농촌진흥청·충남농업기술원·농업기술실용화재단·그린플러스·팜에이트·LG CNS·KT·KTL·ETRI)로 구성.
+**대안**: 기존 예시 DB 유지, 외부 파트너 DB 연동
+**이유**: 사용자(이암허브)의 실제 수주·협력 이력이 파트너 후보의 신뢰도·접근성을 결정한다. 예시 기업명은 영업에 쓸 수 없다.
+**호환**: `_DOMAIN_PARTNERS`는 미등록 업종의 폴백으로 남기고 `EcosystemMatcher._sector_pool()`이 JSON 우선으로 읽는다. `tests/test_gap_medium_long.py`의 `domain_partner_pool` 검증은 그대로 통과.
+**영향 파일**: `knowledge/partner_network.json`, `pipeline/partner_network.py`, `agents/g3_ecosystem_matcher.py`, `agents/p4_value_chain_designer.py`, `knowledge/value_chain_templates.json`
+
+---
+
+### [D-2026-12-05-04] Firebase ↔ FastAPI 인증 — ID 토큰 검증 + SQLite 정본 + Firestore 캐시
+**결정**: Firebase Auth ID 토큰을 FastAPI가 검증하고, 5단계 레코드의 정본은 FastAPI SQLite(`data/pipeline.db`), Firestore는 화면 캐시(`techs/{tech_id}`)로만 쓴다.
+**대안**: Firestore 정본, Firebase Custom Claims에 전체 상태 저장
+**이유**: 계산·게이트·버전 이력은 SQLite가 단순·검증 가능하고, 화면 반응성은 Firestore 캐시로 확보. 인증은 Firebase에 위임해 웹/앱 로그인을 통일.
+**D12 보강**: 인증 키가 없다고 admin으로 통과하지 않는다. `AUTH_DISABLED=1`(전체 비활성) 또는 `AUTH_DEV_MODE=1`(개발 모드)을 **명시**해야 하며, 설정이 없으면 POST는 503. 기존 테스트는 `tests/conftest.py`에서 `AUTH_DEV_MODE=1`을 설정해 통과.
+**영향 파일**: `api/firebase_auth.py`, `api/services/firestore_cache.py`, `api/auth.py`, `api/middleware.py`, `api/routers/pipeline_v1.py`, `tests/conftest.py`

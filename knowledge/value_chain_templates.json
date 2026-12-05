@@ -1,0 +1,427 @@
+{
+  "_comment": "산업별 밸류체인 6단 템플릿 — ④ 밸류체인·협력사 설계(ValueChainDesigner) 입력. 후보 파트너는 예시 풀(pool)이며 실제 접촉 전 소속·역할 확인 필요.",
+  "version": "1.0.0",
+  "updated": "2026-12-05",
+  "default_template": "generic",
+  "templates": {
+    "smartfarm": {
+      "label": "스마트팜·농업기술",
+      "aliases": ["스마트팜", "농업기술", "AgriTech", "SmartFarm", "온실", "작물", "농가", "원예", "수확"],
+      "source": "이암허브 스마트팜 사업 경험 + 농림축산식품부 스마트팜 산업 분류(2026-12 정리)",
+      "stages": [
+        {
+          "no": 1,
+          "name": "센서·부품",
+          "description": "온습도·CO2·엽온·토양 센서, 구동기, 통신 모듈 등 하드웨어 부품",
+          "keywords": ["센서", "부품", "엽온", "토양", "구동기", "하드웨어"],
+          "required_capabilities": ["부품 설계·조달", "내환경 신뢰성", "양산 품질"],
+          "competition": "중간",
+          "partner_types": ["부품 제조사", "센서 공급사", "임베디드 개발사"],
+          "partners": [
+            {"name": "국내 센서 제조 중소기업", "type": "부품 제조사", "tier_hint": "B", "region": "KOR"},
+            {"name": "Priva", "type": "센서 공급사", "tier_hint": "C", "region": "NLD"}
+          ]
+        },
+        {
+          "no": 2,
+          "name": "제어기·게이트웨이",
+          "description": "환경제어기, 엣지 게이트웨이, 클라우드 연동 장비",
+          "keywords": ["제어기", "게이트웨이", "통신", "엣지", "클라우드", "IoT"],
+          "required_capabilities": ["제어 펌웨어", "통신 프로토콜", "보안 인증"],
+          "competition": "중간",
+          "partner_types": ["제어기 제조사", "통신 솔루션사", "클라우드 사업자"],
+          "partners": [
+            {"name": "LG CNS", "type": "클라우드 사업자", "tier_hint": "B", "region": "KOR"},
+            {"name": "KT", "type": "통신 솔루션사", "tier_hint": "B", "region": "KOR"}
+          ]
+        },
+        {
+          "no": 3,
+          "name": "재배 솔루션",
+          "description": "수확량 예측·생육 진단·재배 처방 등 소프트웨어 솔루션",
+          "keywords": ["예측", "솔루션", "AI", "딥러닝", "생육", "재배", "진단", "알고리즘"],
+          "required_capabilities": ["도메인 데이터", "모델 성능 검증", "농가 UX"],
+          "competition": "높음",
+          "partner_types": ["스마트팜 솔루션사", "AI 개발사", "농업 컨설팅사"],
+          "partners": [
+            {"name": "그린플러스", "type": "스마트팜 솔루션사", "tier_hint": "A", "region": "KOR"},
+            {"name": "팜에이트", "type": "스마트팜 솔루션사", "tier_hint": "A", "region": "KOR"},
+            {"name": "LetsGrow.com", "type": "스마트팜 솔루션사", "tier_hint": "C", "region": "NLD"}
+          ]
+        },
+        {
+          "no": 4,
+          "name": "시공·유지보수",
+          "description": "온실 시공, 장비 설치, 현장 유지보수·교육",
+          "keywords": ["시공", "설치", "유지보수", "A/S", "교육", "현장"],
+          "required_capabilities": ["현장 시공 역량", "지역 서비스망", "유지보수 계약"],
+          "competition": "높음",
+          "partner_types": ["시공사", "지역 서비스 파트너", "교육기관"],
+          "partners": [
+            {"name": "지역 스마트팜 시공사", "type": "시공사", "tier_hint": "B", "region": "KOR"},
+            {"name": "농업기술실용화재단", "type": "교육기관", "tier_hint": "B", "region": "KOR"}
+          ]
+        },
+        {
+          "no": 5,
+          "name": "유통·출하",
+          "description": "농산물 선별·포장·물류·판매 채널",
+          "keywords": ["유통", "출하", "물류", "판매", "선별", "포장"],
+          "required_capabilities": ["판로 확보", "물류 계약", "품질 관리"],
+          "competition": "높음",
+          "partner_types": ["유통사", "물류사", "산지유통센터(APC)"],
+          "partners": [
+            {"name": "한국농수산식품유통공사(aT)", "type": "산지유통센터(APC)", "tier_hint": "A", "region": "KOR"},
+            {"name": "지역 농협 산지유통센터", "type": "산지유통센터(APC)", "tier_hint": "B", "region": "KOR"}
+          ]
+        },
+        {
+          "no": 6,
+          "name": "농가·최종수요",
+          "description": "농가·법인 농장·소비자 등 최종 수요처",
+          "keywords": ["농가", "최종수요", "소비자", "법인 농장", "고객"],
+          "required_capabilities": ["농가 접점", "구독·과금 모델", "레퍼런스 확보"],
+          "competition": "중간",
+          "partner_types": ["농가 조직", "농업법인", "협회"],
+          "partners": [
+            {"name": "한국스마트농업AI협회(KAASA)", "type": "협회", "tier_hint": "A", "region": "KOR"},
+            {"name": "지역 농업법인", "type": "농업법인", "tier_hint": "B", "region": "KOR"}
+          ]
+        }
+      ]
+    },
+    "healthtech": {
+      "label": "헬스테크·의료기기",
+      "aliases": ["HealthTech", "의료기기", "헬스케어", "바이오", "진단", "의료"],
+      "stages": [
+        {
+          "no": 1,
+          "name": "핵심부품·소재",
+          "description": "센서, 프로브, 바이오소재 등 핵심 부품",
+          "keywords": ["센서", "프로브", "소재", "부품"],
+          "required_capabilities": ["부품 설계", "생체적합성", "공급망"],
+          "competition": "높음",
+          "partner_types": ["부품 제조사", "소재 기업"],
+          "partners": [{"name": "국내 의료부품 제조사", "type": "부품 제조사", "tier_hint": "B", "region": "KOR"}]
+        },
+        {
+          "no": 2,
+          "name": "기기·SW 개발",
+          "description": "의료기기 본체와 제어·분석 소프트웨어",
+          "keywords": ["기기", "소프트웨어", "알고리즘", "개발"],
+          "required_capabilities": ["의료기기 설계", "소프트웨어 검증", "품질시스템"],
+          "competition": "높음",
+          "partner_types": ["의료기기 개발사", "SW 개발사", "연구소"],
+          "partners": [{"name": "삼성메디슨", "type": "의료기기 개발사", "tier_hint": "B", "region": "KOR"}]
+        },
+        {
+          "no": 3,
+          "name": "임상·인허가",
+          "description": "임상시험, 식약처·FDA·CE 인허가",
+          "keywords": ["임상", "인허가", "식약처", "FDA", "CE", "규제"],
+          "required_capabilities": ["임상 설계", "규제 대응", "문서화"],
+          "competition": "중간",
+          "partner_types": ["CRO", "인허가 컨설팅", "규제기관"],
+          "partners": [
+            {"name": "국내 CRO", "type": "CRO", "tier_hint": "A", "region": "KOR"},
+            {"name": "한국보건산업진흥원", "type": "규제기관", "tier_hint": "B", "region": "KOR"}
+          ]
+        },
+        {
+          "no": 4,
+          "name": "제조·QA",
+          "description": "GMP 생산, 품질보증, 공급망 관리",
+          "keywords": ["GMP", "제조", "품질", "생산"],
+          "required_capabilities": ["GMP 인증", "품질관리", "생산능력"],
+          "competition": "중간",
+          "partner_types": ["위탁생산(CMO)", "QA 컨설팅"],
+          "partners": [{"name": "국내 CMO", "type": "위탁생산(CMO)", "tier_hint": "B", "region": "KOR"}]
+        },
+        {
+          "no": 5,
+          "name": "판매·유통",
+          "description": "병원 영업, 대리점, 보험·조달 채널",
+          "keywords": ["판매", "유통", "영업", "조달"],
+          "required_capabilities": ["병원 네트워크", "조달 등록", "보험 수가"],
+          "competition": "높음",
+          "partner_types": ["의료기기 유통사", "병원", "조달기관"],
+          "partners": [{"name": "국내 의료기기 유통사", "type": "의료기기 유통사", "tier_hint": "B", "region": "KOR"}]
+        },
+        {
+          "no": 6,
+          "name": "병원·환자",
+          "description": "최종 사용 의료기관과 환자",
+          "keywords": ["병원", "환자", "의료진"],
+          "required_capabilities": ["임상 레퍼런스", "교육·지원"],
+          "competition": "중간",
+          "partner_types": ["상급종합병원", "전문의 네트워크"],
+          "partners": [{"name": "상급종합병원 임상파트너", "type": "상급종합병원", "tier_hint": "A", "region": "KOR"}]
+        }
+      ]
+    },
+    "manufacturing": {
+      "label": "제조·산업기술",
+      "aliases": ["Manufacturing", "제조", "산업기술", "스마트팩토리", "부품", "장비"],
+      "stages": [
+        {
+          "no": 1,
+          "name": "소재·부품",
+          "description": "원자재와 핵심 부품 공급",
+          "keywords": ["소재", "부품", "원자재"],
+          "required_capabilities": ["소재 조달", "공급망 관리"],
+          "competition": "중간",
+          "partner_types": ["소재 기업", "부품사"],
+          "partners": [{"name": "국내 소재·부품사", "type": "소재 기업", "tier_hint": "B", "region": "KOR"}]
+        },
+        {
+          "no": 2,
+          "name": "설계·엔지니어링",
+          "description": "제품 설계와 공정 엔지니어링",
+          "keywords": ["설계", "엔지니어링", "공정", "시뮬레이션"],
+          "required_capabilities": ["설계 역량", "해석·시뮬레이션", "표준 대응"],
+          "competition": "중간",
+          "partner_types": ["엔지니어링 기업", "연구원"],
+          "partners": [{"name": "한국기계연구원", "type": "연구원", "tier_hint": "B", "region": "KOR"}]
+        },
+        {
+          "no": 3,
+          "name": "생산·조립",
+          "description": "양산 라인과 조립",
+          "keywords": ["생산", "조립", "양산", "라인"],
+          "required_capabilities": ["양산 설비", "생산관리", "자동화"],
+          "competition": "높음",
+          "partner_types": ["위탁생산", "자동화 설비사"],
+          "partners": [{"name": "국내 위탁생산사", "type": "위탁생산", "tier_hint": "A", "region": "KOR"}]
+        },
+        {
+          "no": 4,
+          "name": "품질·인증",
+          "description": "신뢰성 시험, 품질 인증, 표준 대응",
+          "keywords": ["품질", "인증", "신뢰성", "시험"],
+          "required_capabilities": ["시험·인증", "품질시스템"],
+          "competition": "낮음",
+          "partner_types": ["시험인증기관", "품질 컨설팅"],
+          "partners": [{"name": "한국산업기술시험원(KTL)", "type": "시험인증기관", "tier_hint": "A", "region": "KOR"}]
+        },
+        {
+          "no": 5,
+          "name": "유통·서비스",
+          "description": "판매 채널, 설치·유지보수",
+          "keywords": ["유통", "판매", "서비스", "유지보수"],
+          "required_capabilities": ["영업망", "서비스 조직"],
+          "competition": "중간",
+          "partner_types": ["유통사", "서비스 파트너"],
+          "partners": [{"name": "국내 산업기자재 유통사", "type": "유통사", "tier_hint": "B", "region": "KOR"}]
+        },
+        {
+          "no": 6,
+          "name": "최종 고객",
+          "description": "제조 대기업·중견기업 등 수요처",
+          "keywords": ["고객", "수요처", "대기업", "중견"],
+          "required_capabilities": ["레퍼런스", "구매 등록", "납품 실적"],
+          "competition": "높음",
+          "partner_types": ["수요 대기업", "구매 담당 조직"],
+          "partners": [{"name": "현대자동차", "type": "수요 대기업", "tier_hint": "B", "region": "KOR"}]
+        }
+      ]
+    },
+    "ai_software": {
+      "label": "AI·소프트웨어",
+      "aliases": ["AI_Software", "AI", "소프트웨어", "SaaS", "플랫폼", "데이터"],
+      "stages": [
+        {
+          "no": 1,
+          "name": "데이터",
+          "description": "학습·검증 데이터 확보와 정제",
+          "keywords": ["데이터", "수집", "라벨링", "정제"],
+          "required_capabilities": ["데이터 확보", "품질 관리", "개인정보 처리"],
+          "competition": "중간",
+          "partner_types": ["데이터 제공사", "데이터 라벨링사"],
+          "partners": [{"name": "국내 데이터 라벨링사", "type": "데이터 라벨링사", "tier_hint": "B", "region": "KOR"}]
+        },
+        {
+          "no": 2,
+          "name": "모델·알고리즘",
+          "description": "핵심 모델과 알고리즘 개발",
+          "keywords": ["모델", "알고리즘", "학습", "추론", "정확도"],
+          "required_capabilities": ["ML 역량", "성능 검증", "MLOps"],
+          "competition": "높음",
+          "partner_types": ["AI 개발사", "대학 연구실"],
+          "partners": [{"name": "ETRI", "type": "대학 연구실", "tier_hint": "B", "region": "KOR"}]
+        },
+        {
+          "no": 3,
+          "name": "플랫폼·API",
+          "description": "서비스 플랫폼, API, 과금 체계",
+          "keywords": ["플랫폼", "API", "클라우드", "과금"],
+          "required_capabilities": ["플랫폼 개발", "클라우드 운영", "보안"],
+          "competition": "높음",
+          "partner_types": ["클라우드 사업자", "SI 파트너"],
+          "partners": [{"name": "NAVER Cloud", "type": "클라우드 사업자", "tier_hint": "B", "region": "KOR"}]
+        },
+        {
+          "no": 4,
+          "name": "SI·구축",
+          "description": "고객사 맞춤 구축과 통합",
+          "keywords": ["구축", "SI", "통합", "커스터마이징"],
+          "required_capabilities": ["구축 인력", "프로젝트 관리"],
+          "competition": "중간",
+          "partner_types": ["SI 기업", "총판"],
+          "partners": [{"name": "국내 SI 기업", "type": "SI 기업", "tier_hint": "A", "region": "KOR"}]
+        },
+        {
+          "no": 5,
+          "name": "운영·유지보수",
+          "description": "서비스 운영, 모니터링, 고객지원",
+          "keywords": ["운영", "유지보수", "모니터링", "고객지원"],
+          "required_capabilities": ["운영 조직", "SLA 관리"],
+          "competition": "중간",
+          "partner_types": ["운영 대행사", "고객지원 파트너"],
+          "partners": [{"name": "국내 운영 대행사", "type": "운영 대행사", "tier_hint": "B", "region": "KOR"}]
+        },
+        {
+          "no": 6,
+          "name": "최종 사용자",
+          "description": "기업 고객·개인 사용자",
+          "keywords": ["사용자", "고객", "구독", "B2B"],
+          "required_capabilities": ["영업", "온보딩", "레퍼런스"],
+          "competition": "높음",
+          "partner_types": ["총판", "리셀러", "고객사"],
+          "partners": [{"name": "국내 총판", "type": "총판", "tier_hint": "B", "region": "KOR"}]
+        }
+      ]
+    },
+    "energy_cleantech": {
+      "label": "에너지·클린테크",
+      "aliases": ["Energy_CleanTech", "에너지", "환경", "클린테크", "탄소", "전력"],
+      "stages": [
+        {
+          "no": 1,
+          "name": "소재·부품",
+          "description": "에너지 소재·부품 공급",
+          "keywords": ["소재", "부품", "셀", "모듈"],
+          "required_capabilities": ["소재 조달", "성능 시험"],
+          "competition": "높음",
+          "partner_types": ["소재 기업", "부품사"],
+          "partners": [{"name": "국내 에너지 소재사", "type": "소재 기업", "tier_hint": "B", "region": "KOR"}]
+        },
+        {
+          "no": 2,
+          "name": "시스템 설계",
+          "description": "시스템·플랜트 설계",
+          "keywords": ["설계", "시스템", "플랜트", "엔지니어링"],
+          "required_capabilities": ["설계 역량", "인허가 대응"],
+          "competition": "중간",
+          "partner_types": ["엔지니어링 기업", "연구원"],
+          "partners": [{"name": "한국에너지기술연구원", "type": "연구원", "tier_hint": "B", "region": "KOR"}]
+        },
+        {
+          "no": 3,
+          "name": "EPC·시공",
+          "description": "설비 시공과 계통 연계",
+          "keywords": ["EPC", "시공", "계통", "설치"],
+          "required_capabilities": ["시공 역량", "계통 연계 승인"],
+          "competition": "높음",
+          "partner_types": ["EPC 기업", "전력회사"],
+          "partners": [{"name": "국내 EPC 기업", "type": "EPC 기업", "tier_hint": "A", "region": "KOR"}]
+        },
+        {
+          "no": 4,
+          "name": "운영·O&M",
+          "description": "발전·설비 운영과 유지보수",
+          "keywords": ["운영", "O&M", "유지보수", "모니터링"],
+          "required_capabilities": ["운영 조직", "원격 모니터링"],
+          "competition": "중간",
+          "partner_types": ["O&M 사업자", "전력회사"],
+          "partners": [{"name": "국내 O&M 사업자", "type": "O&M 사업자", "tier_hint": "B", "region": "KOR"}]
+        },
+        {
+          "no": 5,
+          "name": "전력·판매",
+          "description": "전력 판매·REC·탄소크레딧 거래",
+          "keywords": ["판매", "전력", "REC", "탄소", "거래"],
+          "required_capabilities": ["전력거래", "크레딧 인증"],
+          "competition": "중간",
+          "partner_types": ["전력거래소", "에너지 판매사"],
+          "partners": [{"name": "한국전력거래소", "type": "전력거래소", "tier_hint": "B", "region": "KOR"}]
+        },
+        {
+          "no": 6,
+          "name": "수요가",
+          "description": "산업체·공공·가계 수요",
+          "keywords": ["수요", "산업체", "공공", "가계"],
+          "required_capabilities": ["수요처 계약", "레퍼런스"],
+          "competition": "중간",
+          "partner_types": ["수요 기업", "공공기관"],
+          "partners": [{"name": "전력 다소비 기업", "type": "수요 기업", "tier_hint": "B", "region": "KOR"}]
+        }
+      ]
+    },
+    "generic": {
+      "label": "일반 기술사업화",
+      "aliases": [],
+      "stages": [
+        {
+          "no": 1,
+          "name": "소재·부품",
+          "description": "핵심 소재·부품 공급",
+          "keywords": ["소재", "부품", "원료"],
+          "required_capabilities": ["조달", "품질"],
+          "competition": "중간",
+          "partner_types": ["공급사", "부품사"],
+          "partners": [{"name": "국내 공급사", "type": "공급사", "tier_hint": "B", "region": "KOR"}]
+        },
+        {
+          "no": 2,
+          "name": "기술·설계",
+          "description": "핵심 기술과 제품 설계",
+          "keywords": ["기술", "설계", "개발"],
+          "required_capabilities": ["설계 역량", "기술 검증"],
+          "competition": "중간",
+          "partner_types": ["개발 기업", "연구소"],
+          "partners": [{"name": "국내 연구소", "type": "연구소", "tier_hint": "B", "region": "KOR"}]
+        },
+        {
+          "no": 3,
+          "name": "제조·구현",
+          "description": "양산 또는 서비스 구현",
+          "keywords": ["제조", "양산", "구현", "생산"],
+          "required_capabilities": ["생산 설비", "인력"],
+          "competition": "높음",
+          "partner_types": ["위탁생산", "구현 파트너"],
+          "partners": [{"name": "국내 위탁생산사", "type": "위탁생산", "tier_hint": "A", "region": "KOR"}]
+        },
+        {
+          "no": 4,
+          "name": "인증·검증",
+          "description": "성능·신뢰성 시험과 인증",
+          "keywords": ["인증", "시험", "검증", "신뢰성"],
+          "required_capabilities": ["시험·인증", "표준 대응"],
+          "competition": "낮음",
+          "partner_types": ["시험인증기관", "연구소"],
+          "partners": [{"name": "한국산업기술시험원(KTL)", "type": "시험인증기관", "tier_hint": "A", "region": "KOR"}]
+        },
+        {
+          "no": 5,
+          "name": "유통·판매",
+          "description": "판매 채널과 유통",
+          "keywords": ["유통", "판매", "채널"],
+          "required_capabilities": ["영업망", "유통 계약"],
+          "competition": "중간",
+          "partner_types": ["유통사", "총판"],
+          "partners": [{"name": "국내 유통사", "type": "유통사", "tier_hint": "B", "region": "KOR"}]
+        },
+        {
+          "no": 6,
+          "name": "최종 고객",
+          "description": "최종 수요처",
+          "keywords": ["고객", "수요처"],
+          "required_capabilities": ["레퍼런스", "고객 접점"],
+          "competition": "중간",
+          "partner_types": ["수요 기업", "공공기관"],
+          "partners": [{"name": "국내 수요 기업", "type": "수요 기업", "tier_hint": "B", "region": "KOR"}]
+        }
+      ]
+    }
+  }
+}

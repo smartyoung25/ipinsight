@@ -88,14 +88,23 @@ def require_auth(
     cred: Optional[HTTPAuthorizationCredentials] = Depends(bearer_scheme),
 ) -> dict:
     """모든 쓰기 엔드포인트의 인증 의존성.
-    AUTH_DISABLED=1 또는 JWT_SECRET_KEY+ADMIN_API_KEY 모두 미설정 시 통과 (dev 모드).
-    """
-    if _DISABLED:
-        return {"sub": "dev", "role": "admin", "mode": "disabled"}
 
-    # 환경변수 미설정 = 개발 모드 (자동 통과)
-    if not os.environ.get("JWT_SECRET_KEY") and not _API_KEY:
-        return {"sub": "dev", "role": "admin", "mode": "no_auth_env"}
+    2026-12-05 D12 보강: 키 미설정만으로 admin 통과하지 않는다.
+      - AUTH_DISABLED=1  → 명시적 전체 비활성(로컬 전용)
+      - AUTH_DEV_MODE=1  → 명시적 개발 모드 통과
+      - 그 외 설정 없음  → 503 (서버 설정 오류로 취급)
+    """
+    mode = auth_mode()
+    if mode == "disabled":
+        return {"sub": "dev", "role": "admin", "mode": "disabled"}
+    if mode == "dev":
+        return {"sub": "dev", "role": "admin", "mode": "dev_mode"}
+    if mode == "unconfigured":
+        raise HTTPException(
+            status_code=503,
+            detail="인증 구성이 없습니다. AUTH_DEV_MODE=1(로컬) 또는 JWT_SECRET_KEY / "
+                   "ADMIN_API_KEY / FIREBASE_PROJECT_ID 중 하나를 설정하세요.",
+        )
 
     if not cred:
         raise HTTPException(
@@ -106,6 +115,58 @@ def require_auth(
 
     if _API_KEY and token == _API_KEY:
         return {"sub": "api_key_user", "role": "admin", "mode": "api_key"}
+
+    return _resolve_token(token)
+
+
+# ── 인증 모드 판정 (환경변수를 런타임에 읽음) ─────────────────
+def _truthy(name: str) -> bool:
+    return os.environ.get(name, "").lower() in ("1", "true", "yes")
+
+
+def auth_disabled() -> bool:
+    return _truthy("AUTH_DISABLED")
+
+
+def dev_mode_enabled() -> bool:
+    return _truthy("AUTH_DEV_MODE")
+
+
+def firebase_configured() -> bool:
+    try:
+        from api import firebase_auth
+        return firebase_auth.is_configured()
+    except Exception:
+        return False
+
+
+def auth_configured() -> bool:
+    return bool(os.environ.get("JWT_SECRET_KEY") or os.environ.get("ADMIN_API_KEY") or firebase_configured())
+
+
+def auth_mode() -> str:
+    """disabled | dev | configured | unconfigured"""
+    if auth_disabled():
+        return "disabled"
+    if dev_mode_enabled():
+        return "dev"
+    return "configured" if auth_configured() else "unconfigured"
+
+
+def _resolve_token(token: str) -> dict:
+    """API Key → Firebase ID 토큰 → 로컬 JWT 순으로 검증."""
+    api_key = os.environ.get("ADMIN_API_KEY", "")
+    if api_key and token == api_key:
+        return {"sub": "api_key_user", "role": "admin", "mode": "api_key"}
+
+    if firebase_configured():
+        try:
+            from api import firebase_auth
+            if firebase_auth.looks_like_firebase_token(token):
+                return firebase_auth.verify_id_token(token)
+        except Exception as exc:
+            detail = getattr(exc, "code", "invalid_token")
+            raise HTTPException(status_code=401, detail=f"Firebase 토큰 검증 실패({detail})")
 
     return _decode_token(token)
 
@@ -159,10 +220,7 @@ def _verify_pw_sha256(plain: str, stored_hash: str) -> bool:
 
 def _validate_bearer(token: str) -> dict:
     """미들웨어에서 직접 호출하는 토큰 검증 헬퍼."""
-    api_key = os.environ.get("ADMIN_API_KEY", "")
-    if api_key and token == api_key:
-        return {"sub": "api_key_user", "role": "admin"}
-    return _decode_token(token)
+    return _resolve_token(token)
 
 
 def authenticate_user(username: str, password: str) -> Optional[dict]:

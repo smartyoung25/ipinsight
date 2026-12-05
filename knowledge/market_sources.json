@@ -1,0 +1,89 @@
+{
+  "_comment": "③ 타깃 시장 선택에서 쓸 수 있는 공개 데이터 출처 목록. PitchBook·IBISWorld 등 유료 시장 DB는 영구 제외(CLAUDE.md 제약). 추정치는 반드시 출처와 근거 범위(conf)를 표기한다.",
+  "version": "1.0.0",
+  "updated": "2026-12-05",
+  "banned": ["PitchBook", "IBISWorld"],
+  "principle": "유료 시장 DB 금지 · 공개 출처 적극 활용 · 추정치에는 (추정, conf.0.XX) 표기 · 모든 표 행에 출처 열",
+  "sources": [
+    {
+      "id": "worldbank",
+      "name": "World Bank Open Data",
+      "url": "https://data.worldbank.org",
+      "access": "무료",
+      "covers": ["국가별 GDP·인구", "산업 부가가치", "무역", "농업·식량 지표"],
+      "use_for": "거시 시장 규모·성장률의 상한 추정"
+    },
+    {
+      "id": "openalex",
+      "name": "OpenAlex",
+      "url": "https://openalex.org",
+      "access": "무료",
+      "covers": ["논문·연구동향", "기관·저자", "기술 키워드 빈도"],
+      "use_for": "기술 성숙도·연구 활동량 기반 성장 신호"
+    },
+    {
+      "id": "ntis",
+      "name": "NTIS 국가R&D 통합공고",
+      "url": "https://www.ntis.go.kr",
+      "access": "무료(API 키 선택)",
+      "covers": ["국가 R&D 과제", "연구비·수행기관", "기술분류"],
+      "use_for": "국내 공공수요·과제 규모 추정"
+    },
+    {
+      "id": "epo_ops",
+      "name": "EPO Open Patent Services",
+      "url": "https://developers.epo.org",
+      "access": "무료(Client ID/Secret)",
+      "covers": ["유럽·국제 특허", "출원인·IPC", "패밀리"],
+      "use_for": "경쟁사·특허 활동 기반 시장 진입장벽"
+    },
+    {
+      "id": "kipris",
+      "name": "KIPRIS 특허정보검색서비스",
+      "url": "http://www.kipris.or.kr",
+      "access": "무료(API 키 선택)",
+      "covers": ["국내 특허·실용신안", "출원인·IPC", "권리상태"],
+      "use_for": "국내 경쟁 구도·권리 안정성"
+    },
+    {
+      "id": "google_patents",
+      "name": "Google Patents",
+      "url": "https://patents.google.com",
+      "access": "무료",
+      "covers": ["글로벌 특허 전문", "인용 관계"],
+      "use_for": "선행기술·경쟁사 보강"
+    },
+    {
+      "id": "data_go_kr",
+      "name": "공공데이터포털(data.go.kr)",
+      "url": "https://www.data.go.kr",
+      "access": "무료(활용신청)",
+      "covers": ["농림·식품 통계", "유통·물가", "지역 산업 통계"],
+      "use_for": "국내 시장 규모·단가·유통 구조 추정"
+    },
+    {
+      "id": "kosis",
+      "name": "국가통계포털 KOSIS",
+      "url": "https://kosis.kr",
+      "access": "무료",
+      "covers": ["인구·가구", "산업·농림 통계", "지역 통계"],
+      "use_for": "수요처 수·침투율 기반 SOM 추정"
+    },
+    {
+      "id": "openfda",
+      "name": "openFDA",
+      "url": "https://open.fda.gov",
+      "access": "무료(API 키 선택)",
+      "covers": ["의료기기·의약품 허가", "부작용"],
+      "use_for": "헬스테크 규제·시장 진입 분석"
+    },
+    {
+      "id": "clinicaltrials",
+      "name": "ClinicalTrials.gov",
+      "url": "https://clinicaltrials.gov",
+      "access": "무료",
+      "covers": ["임상시험 등록", "스폰서·단계"],
+      "use_for": "바이오·의료기기 경쟁 파이프라인"
+    }
+  ]
+}

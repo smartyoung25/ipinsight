@@ -1,0 +1,116 @@
+{
+  "_comment": "R1~R9 보고서 정의 + 가격의 단일 출처(SSOT). D5(정의 3중·가격 3중) 해소용. api/services/report_sources.py가 읽으며, 기존 api/report_deps.py·api/routers/payments.py와의 일치 여부를 tests/test_five_step_pipeline.py가 검증한다.",
+  "version": "1.0.0",
+  "updated": "2026-12-05",
+  "currency": "KRW",
+  "reports": [
+    {
+      "id": "R1_investment",
+      "label": "투자·인수 심사 보고서(R1)",
+      "label_en": "Investment & Acquisition Report",
+      "tier": 1,
+      "pipeline_step": 1,
+      "deps": [],
+      "or_deps": [],
+      "description": "특허 투자 가치·시장 규모·권리 안정성·리스크 종합 평가"
+    },
+    {
+      "id": "R2_enforcement",
+      "label": "권리행사·분쟁 전략 보고서(R2)",
+      "label_en": "Rights Enforcement Report",
+      "tier": 1,
+      "pipeline_step": 1,
+      "deps": [],
+      "or_deps": [],
+      "description": "PCML 6지표·경쟁특허·Key Passages 기반 분쟁전략·NPV·라이선스 조건"
+    },
+    {
+      "id": "R3_commercialize",
+      "label": "사업화·연구개발 실행 보고서(R3)",
+      "label_en": "Commercialization & R&D Execution Report",
+      "tier": 1,
+      "pipeline_step": 4,
+      "deps": [],
+      "or_deps": [],
+      "description": "TRL 로드맵·BM 4가지·파트너십 Tier A/B/C·White Space·R&D 과제"
+    },
+    {
+      "id": "R4_portfolio",
+      "label": "포트폴리오·대외 제출 보고서(R4)",
+      "label_en": "Portfolio & External Submission Report",
+      "tier": 1,
+      "pipeline_step": 3,
+      "deps": [],
+      "or_deps": [],
+      "description": "Asset Tier·PQE·HHI·Landscape·경쟁기술 비교·IR/과제/기술이전 메시지"
+    },
+    {
+      "id": "R5_valuation",
+      "label": "기술가치평가 보고서(R5)",
+      "label_en": "Technology Valuation Report",
+      "tier": 2,
+      "pipeline_step": 5,
+      "deps": [],
+      "or_deps": [],
+      "description": "3접근법(수익·시장·원가)·TCF·WACC·수명주기·NPV 3시나리오 — WIPO/KIIP/ISO 국제기준 (참고용)"
+    },
+    {
+      "id": "R6_ir",
+      "label": "투자자 IR 브리프(R6)",
+      "label_en": "Investor IR Brief",
+      "tier": 2,
+      "pipeline_step": 5,
+      "deps": ["R5_valuation"],
+      "or_deps": [],
+      "description": "PCML 7지표 투자자 언어 번역·기술/시장 경쟁력 근거·IR Deck 4문장 (R5 연계 권장)"
+    },
+    {
+      "id": "R7_license",
+      "label": "라이선스·기술이전 준비도 보고서(R7)",
+      "label_en": "License & Technology Transfer Readiness Report",
+      "tier": 2,
+      "pipeline_step": 5,
+      "deps": ["R5_valuation", "R2_enforcement"],
+      "or_deps": [],
+      "description": "거래 준비도·후보군 세그멘테이션·BM×거래방식·Term Sheet 10항목·실시료·리스크 할인율"
+    },
+    {
+      "id": "R8_gov_ir",
+      "label": "정부지원/IR 제출 보고서(R8)",
+      "label_en": "Gov & IR Submission Report",
+      "tier": 3,
+      "pipeline_step": 5,
+      "deps": [],
+      "or_deps": [["R1_investment", "R2_enforcement"]],
+      "description": "기술보증·과제 신청·투자 유치용 요약 보고서"
+    },
+    {
+      "id": "R9_sps",
+      "label": "선행기술조사 보고서(SPS)",
+      "label_en": "State of the Art Search Report",
+      "tier": 1,
+      "pipeline_step": 1,
+      "deps": [],
+      "or_deps": [],
+      "description": "선행기술 기반 신규성/진보성 상세 분석 보고서"
+    }
+  ],
+  "pricing": {
+    "model": "subscription",
+    "monthly_krw": 300000,
+    "billing": "monthly",
+    "canonical_note": "2026-12-05 대표 확정 — 월 30만 원 구독이 가격 정본. 배포본 월 9.9/29.9/79만 원안과 엔진 건당 가격은 이 정본으로 수렴시킨다.",
+    "includes": ["R1~R9 전체", "5단계 파이프라인(①~⑤) 단계 재실행·결정 기록", "종합 리포트(MD/PDF)"],
+    "legacy_per_report": {
+      "note": "기존 결제 라우터(api/routers/payments.py TIER_PRICES) 호환용 — 신규 계약에는 쓰지 않는다(D5).",
+      "FREE": 0,
+      "LITE": 100000,
+      "FULL": 300000
+    },
+    "deprecated": [
+      "배포본 월 9.9만/29.9만/79만 원 3단안",
+      "/api-request 건별 견적",
+      "엔진 건당 LITE 10만/FULL 30만 원"
+    ]
+  }
+}
